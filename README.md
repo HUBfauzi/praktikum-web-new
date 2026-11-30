@@ -71,6 +71,20 @@ database/seeders/                          # Data awal kategori dan buku
 | `/buku/BK004` | Detail BK004 |
 | `/buku/BK999` | HTTP 404 |
 
+## URL Pengujian Minggu 10
+
+| Method | URL | Hasil |
+| ------ | --- | ----- |
+| GET | `/buku` | Daftar buku beserta nama kategorinya |
+| GET | `/buku/create` | Form tambah buku |
+| POST | `/buku` | Menyimpan buku baru (validasi kode unik) |
+| GET | `/buku/{id}/edit` | Form ubah buku dengan nilai lama |
+| PUT | `/buku/{id}` | Menyimpan perubahan buku |
+| DELETE | `/buku/{id}` | Menghapus buku |
+
+Route resource dijalankan dengan `Route::resource('buku', BukuController::class)->except('show')`,
+sehingga halaman detail minggu 9 tidak lagi dipakai.
+
 ## Catatan
 
 - File `.env` tidak di-commit (lihat `.gitignore`).
