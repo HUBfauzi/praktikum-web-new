@@ -14,19 +14,21 @@ Proyek praktikum mata kuliah **Pemrograman Web (INF11197)** — Semester V, Juru
 | 9 | Pengenalan Laravel dan Pola MVC (Model + data contoh array, route, controller, Blade, 404) | `minggu-9` |
 | 10 | Migration, Eloquent, Relasi Kategori–Buku, CRUD dan Validasi | `minggu-10` |
 | 11 | Autentikasi, Session, Middleware, dan CSRF | `minggu-11` |
+| 12 | Otorisasi Multi-Role (admin/pembaca), Gate, dan Keamanan Input | `minggu-12` |
 
 ## Struktur Penting
 
 ```
 app/Models/Buku.php                             # Model buku
-app/Models/User.php                             # Model akun (autentikasi)
+app/Models/User.php                             # Model akun (autentikasi dan role)
 app/Http/Controllers/BukuController.php         # Controller buku
 app/Http/Controllers/Auth/LoginController.php   # Login dan logout
 app/Http/Middleware/PreventBackHistoryCache.php # Cegah cache halaman setelah logout
+app/Providers/AppServiceProvider.php            # Gate kelola-buku
 routes/web.php                                  # Definisi route
 resources/views/buku/                           # Blade: daftar dan form buku
 resources/views/auth/login.blade.php            # Blade: form login
-database/migrations/                            # Struktur tabel kategoris & bukus
+database/migrations/                            # Struktur tabel kategoris, bukus, dan role users
 database/seeders/                               # Data awal kategori dan buku
 ```
 
@@ -121,6 +123,36 @@ php artisan tinker --execute="\App\Models\User::updateOrCreate(
   "POST tanpa token" harus dilakukan dari origin lain (misalnya `curl`) agar memperoleh HTTP 419.
 - Middleware `PreventBackHistoryCache` menambahkan header `Cache-Control: no-store` agar
   tombol Back tidak menampilkan halaman `/buku` setelah logout.
+
+## URL Pengujian Minggu 12
+
+Migrasi `add_role_to_users_table` menambahkan kolom `role` dengan nilai bawaan `pembaca`.
+Akun `mahasiswa@example.test` diubah menjadi `admin`, sedangkan akun baru
+`pembaca@example.test` memakai role `pembaca`. Peran tidak dimasukkan ke `$fillable`
+agar tidak dapat diubah melalui mass assignment.
+
+| Method | URL | Admin | Pembaca |
+| ------ | --- | ----- | ------- |
+| GET | `/buku` | 200 daftar + tombol tulis | 200 daftar tanpa tombol tulis |
+| GET | `/buku/create` | 200 form | 403 Forbidden |
+| POST | `/buku` | 302 jika valid, 302 + error jika tidak valid | 403, data tetap |
+| GET | `/buku/{buku}/edit` | 200 form | 403 Forbidden |
+| PUT/PATCH | `/buku/{buku}` | 302 jika valid | 403 Forbidden |
+| DELETE | `/buku/{buku}` | 302 | 403 Forbidden |
+| POST | `/buku` tanpa token CSRF | 419 Page Expired | 419 Page Expired |
+
+Otorisasi dilakukan di dua lapisan: `Gate::define('kelola-buku', ...)` dan middleware
+`can:kelola-buku` pada route tulis, sedangkan directive `@can('kelola-buku')` pada Blade
+hanya menyembunyikan tombol. Pengunjung tanpa login tetap dialihkan ke `/login` oleh
+middleware `auth`.
+
+### Catatan issue keamanan
+
+Saat pengujian peer, route tulis sempat hanya dilindungi `auth` sementara tombol
+disembunyikan di Blade. Pembaca yang mengirim `POST /buku` langsung masih berhasil
+menyimpan data. Perbaikan berupa grup route `can:kelola-buku` di `routes/web.php`;
+setelah perbaikan pembaca memperoleh HTTP 403 dan jumlah buku tidak berubah. Detail
+langkah reproduksi dan uji ulang dicatat pada laporan Pertemuan 12.
 
 ## Catatan
 
