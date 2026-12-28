@@ -16,17 +16,25 @@
     </form>
 
     <form method="GET" action="{{ route('buku.index') }}">
-        <p>Cari judul <input name="cari" value="{{ $cari }}"></p>
+        <p>Cari judul <input name="cari" value="{{ old('cari', $cari) }}"></p>
         <p>Kategori
             <select name="kategori_id">
                 <option value="">Semua</option>
                 @foreach ($kategoris as $kategori)
-                    <option value="{{ $kategori->id }}" @selected((string) $kategoriId === (string) $kategori->id)>{{ $kategori->nama }}</option>
+                    <option value="{{ $kategori->id }}" @selected((string) old('kategori_id', $kategoriId) === (string) $kategori->id)>{{ $kategori->nama }}</option>
                 @endforeach
             </select>
         </p>
         <button type="submit">Terapkan</button>
     </form>
+
+    @if ($errors->any())
+        <ul>
+            @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    @endif
 
     @can('kelola-buku')
         <p><a href="{{ route('buku.create') }}">Tambah Buku</a></p>
