@@ -15,6 +15,7 @@ Proyek praktikum mata kuliah **Pemrograman Web (INF11197)** — Semester V, Juru
 | 10 | Migration, Eloquent, Relasi Kategori–Buku, CRUD dan Validasi | `minggu-10` |
 | 11 | Autentikasi, Session, Middleware, dan CSRF | `minggu-11` |
 | 12 | Otorisasi Multi-Role (admin/pembaca), Gate, dan Keamanan Input | `minggu-12` |
+| 13 | Perencanaan Praktik Aplikasi Terintegrasi (rancangan filter katalog) | `minggu-13` |
 
 ## Struktur Penting
 
@@ -153,6 +154,22 @@ disembunyikan di Blade. Pembaca yang mengirim `POST /buku` langsung masih berhas
 menyimpan data. Perbaikan berupa grup route `can:kelola-buku` di `routes/web.php`;
 setelah perbaikan pembaca memperoleh HTTP 403 dan jumlah buku tidak berubah. Detail
 langkah reproduksi dan uji ulang dicatat pada laporan Pertemuan 12.
+
+## Rancangan Minggu 13
+
+Pertemuan 13 berfokus pada rancangan dan belum menambah kode fitur. Artefak rancangan tersimpan
+di folder [`docs/minggu-13`](docs/minggu-13/):
+
+- [Lembar kebutuhan dan matriks peran](docs/minggu-13/kebutuhan.md)
+- [Skema tiga tabel](docs/minggu-13/skema-data.md)
+- [Alur MVC dan rencana route](docs/minggu-13/alur-mvc.md)
+- [Wireframe rancangan](docs/minggu-13/wireframe.md)
+- [Backlog dan kriteria penerimaan](docs/minggu-13/backlog.md)
+- [Catatan konsultasi dan revisi rancangan](docs/minggu-13/konsultasi.md)
+
+Rencana implementasi Modul 14 adalah filter `GET /buku` dengan parameter `cari` (judul) dan
+`kategori_id` (kategori) pada branch `praktik/filter-buku`. Wireframe pada dokumen tersebut
+adalah artefak rancangan, bukan tangkapan layar program yang sudah dijalankan.
 
 ## Catatan
 
