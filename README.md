@@ -16,6 +16,7 @@ Proyek praktikum mata kuliah **Pemrograman Web (INF11197)** — Semester V, Juru
 | 11 | Autentikasi, Session, Middleware, dan CSRF | `minggu-11` |
 | 12 | Otorisasi Multi-Role (admin/pembaca), Gate, dan Keamanan Input | `minggu-12` |
 | 13 | Perencanaan Praktik Aplikasi Terintegrasi (rancangan filter katalog) | `minggu-13` |
+| 14 | Implementasi dan Integrasi Katalog (filter judul/kategori, pengujian, perbaikan) | `minggu-14` |
 
 ## Struktur Penting
 
@@ -170,6 +171,37 @@ di folder [`docs/minggu-13`](docs/minggu-13/):
 Rencana implementasi Modul 14 adalah filter `GET /buku` dengan parameter `cari` (judul) dan
 `kategori_id` (kategori) pada branch `praktik/filter-buku`. Wireframe pada dokumen tersebut
 adalah artefak rancangan, bukan tangkapan layar program yang sudah dijalankan.
+
+## URL Pengujian Minggu 14
+
+Implementasi dilakukan pada branch `praktik/filter-buku` dan digabungkan ke `main` dengan tag
+`minggu-14`. Perubahan dibatasi pada `BukuController@index`, `resources/views/buku/index.blade.php`,
+tes fitur, dan README. Model, migration, route, dan view form tidak diubah.
+
+| Method | URL | Hasil |
+| ------ | --- | ----- |
+| GET | `/buku` | Semua buku beserta form filter `cari` dan `kategori_id` |
+| GET | `/buku?cari=Laravel` | Hanya BK002 Belajar Laravel |
+| GET | `/buku?kategori_id=1` | BK001 Dasar PHP dan BK002 Belajar Laravel (kategori Pemrograman) |
+| GET | `/buku?cari=TidakAda` | Pesan `Buku tidak ditemukan.` |
+| GET | `/buku?cari=&kategori_id=` | Filter kosong diabaikan; semua buku tampil |
+| GET | `/buku?kategori_id=999` | Ditolak validasi, dialihkan ke `/buku` dengan pesan kesalahan |
+| GET | `/buku/create` | Admin 200 form; pembaca 403 Forbidden |
+
+Admin tetap melihat tautan Tambah Buku, kolom Aksi, tautan Ubah, dan tombol Hapus. Pembaca
+tetap dapat mencari dan memfilter tanpa melihat atau mengakses fungsi tulis. Validasi filter
+menolak `cari` lebih dari 100 karakter serta `kategori_id` yang bukan bilangan bulat atau tidak
+ada di tabel `kategoris`, menampilkan pesan kesalahan, dan mempertahankan input terakhir.
+
+### Catatan issue filter
+
+Saat pengujian ditemukan validasi GET bawaan (`$request->validate`) mengalihkan ke
+`url()->previous()` sehingga pesan kesalahan tidak tampil dan permintaan berulang dapat
+mengalihkan ke URL yang sama. Temuan dicatat pada issue #2:
+<https://github.com/HUBfauzi/praktikum-web-new/issues/2>. Perbaikan memakai `Validator` dan
+mengalihkan eksplisit ke `route('buku.index')` dengan error serta old input, kemudian view
+menampilkan daftar pesan validasi. Pengujian fitur dijalankan dengan `php artisan test`
+(15 tes lulus).
 
 ## Catatan
 
