@@ -17,6 +17,7 @@ Proyek praktikum mata kuliah **Pemrograman Web (INF11197)** — Semester V, Juru
 | 12 | Otorisasi Multi-Role (admin/pembaca), Gate, dan Keamanan Input | `minggu-12` |
 | 13 | Perencanaan Praktik Aplikasi Terintegrasi (rancangan filter katalog) | `minggu-13` |
 | 14 | Implementasi dan Integrasi Katalog (filter judul/kategori, pengujian, perbaikan) | `minggu-14` |
+| 15 | UAT, uji keamanan, perbaikan, deployment lokal, dan demonstrasi | `minggu-15` |
 
 ## Struktur Penting
 
@@ -69,6 +70,10 @@ database/seeders/                               # Data awal kategori dan buku
    ```
 
 5. Buka <http://127.0.0.1:8000/buku>.
+
+Panduan lokal lengkap (termasuk pembuatan akun uji dan pembersihan cache rate limiter) ada di
+[`docs/minggu-15/deployment.md`](docs/minggu-15/deployment.md). Jalankan tes otomatis dengan
+`php artisan test`.
 
 ## URL Pengujian Minggu 9
 
@@ -202,6 +207,51 @@ mengalihkan ke URL yang sama. Temuan dicatat pada issue #2:
 mengalihkan eksplisit ke `route('buku.index')` dengan error serta old input, kemudian view
 menampilkan daftar pesan validasi. Pengujian fitur dijalankan dengan `php artisan test`
 (15 tes lulus).
+
+## UAT, Keamanan, dan Demo Minggu 15
+
+Pertemuan 15 melengkapi UAT dua peran, uji keamanan manual, dan satu siklus perbaikan issue pada
+branch `praktik/minggu-15`, lalu digabungkan ke `main` dengan tag `minggu-15`. CRUD, login, relasi
+kategori-buku, serta otorisasi route dari Modul 11--14 tetap dipertahankan.
+
+Artefak dokumentasi tersimpan di [`docs/minggu-15`](docs/minggu-15/):
+
+- [Ringkasan dan daftar artefak](docs/minggu-15/README.md)
+- [Matriks UAT dan uji keamanan](docs/minggu-15/matriks-uat.md)
+- [Catatan perbaikan issue #3 dan uji ulang](docs/minggu-15/catatan-perbaikan.md)
+- [Uji keamanan manual](docs/minggu-15/keamanan.md)
+- [Cara menjalankan, bukti konfigurasi tanpa rahasia, dan checklist deployment](docs/minggu-15/deployment.md)
+- [Skenario demo, refleksi pengguna, dan evaluasi](docs/minggu-15/demo-refleksi.md)
+- Tangkapan layar aplikasi asli di [`docs/minggu-15/bukti`](docs/minggu-15/bukti/)
+
+### Perbaikan keamanan login (issue #3)
+
+Saat uji keamanan manual ditemukan percobaan login gagal berulang tidak dibatasi. Temuan dicatat
+pada issue [#3](https://github.com/HUBfauzi/praktikum-web-new/issues/3), diperbaiki dengan named
+rate limiter `login` (5 percobaan per menit per kombinasi email huruf kecil + IP) dan middleware
+`throttle:login` pada `POST /login`, lalu diuji ulang. Percobaan ke-6 mendapat HTTP 429 dengan
+header `Retry-After`; email lain dari IP yang sama tidak ikut terblokir.
+
+### Hasil pengujian
+
+| Perintah | Hasil |
+| --- | --- |
+| `php artisan test --filter=AksesBukuTest` | 4 tes lulus, 5 assertion |
+| `php artisan test --filter=LoginRateLimitTest` | 3 tes lulus, 31 assertion |
+| `php artisan test` | 22 tes lulus, 105 assertion |
+
+Uji keamanan manual (CSRF tanpa token -> 419, validasi input, XSS ter-escape, akses tamu, dan rate
+limit) dilakukan terhadap aplikasi lokal `http://127.0.0.1:8000`; rinciannya ada di
+[`docs/minggu-15/matriks-uat.md`](docs/minggu-15/matriks-uat.md).
+
+### Status deployment
+
+**Belum dideploy** ke staging/hosting karena tidak tersedia/diizinkan. Aplikasi didemonstrasikan
+secara lokal dengan `php artisan serve --host=127.0.0.1 --port=8000` (`APP_ENV=local`,
+`APP_DEBUG=true`). Konfigurasi produksi (`APP_ENV=production`, `APP_DEBUG=false`, document root ke
+`public`, `composer install --no-dev --optimize-autoloader`, `php artisan optimize`) dan
+keterbatasannya dijelaskan di [`docs/minggu-15/deployment.md`](docs/minggu-15/deployment.md).
+Kata sandi akun uji dan nilai rahasia `.env` tidak ditulis di repository maupun laporan.
 
 ## Catatan
 
